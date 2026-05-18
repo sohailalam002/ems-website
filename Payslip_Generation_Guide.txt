@@ -1,0 +1,87 @@
+================================================================================
+          PAYSLIP GENERATION & DOWNLOAD: STEP-BY-STEP GUIDE
+================================================================================
+
+This document explains the technical flow of how salaries are calculated, 
+generated, and downloaded as PDF payslips in the Payroll Management System.
+
+1. HOW SALARY IS GENERATED (ADMIN SIDE)
+---------------------------------------
+The generation process happens in the Backend within 'salaryController.js'.
+
+* STEP 1: Admin Selection
+  The Admin selects an Employee, Month, and Year on the "Generate Salary" page 
+  and clicks "Generate".
+
+* STEP 2: Duplicate Check
+  The server first checks if a salary record already exists for that specific 
+  Employee + Month + Year combination. If it exists, it returns an error to 
+  prevent double payments.
+
+* STEP 3: Leave Deduction Calculation
+  The system automatically looks for "Approved" leaves marked as "Unpaid" 
+  within that month.
+  - Formula: (Base Salary / 30) * Total Unpaid Leave Days.
+  - This ensure employees are only paid for the days they worked or used 
+    Paid Leaves.
+
+* STEP 4: Totals Calculation
+  - Gross Earnings = Base Salary + (All Allowances like HRA, DA, Medical).
+  - Total Deductions = (PF + Tax + Other) + Leave Deductions calculated above.
+  - Net Salary = Gross Earnings - Total Deductions.
+
+* STEP 5: Database Storage
+  A new "Salary" document is created in MongoDB, storing a "snapshot" of the 
+  employee's salary structure at that exact moment.
+
+2. HOW THE PDF IS CREATED (BACKEND LOGIC)
+-----------------------------------------
+The PDF creation logic is handled in 'utils/generatePayslip.js' using the 
+'pdfkit' library.
+
+* Headers & Layout: 
+  The server creates a standard A4 PDF document. It sets the response headers 
+  to "application/pdf" so the browser knows a file is coming.
+
+* Piped Stream: 
+  Instead of saving a file on the server's hard drive, the PDF is "piped" 
+  directly into the HTTP response. This is faster and more secure.
+
+* Visual Sections: 
+  The document is divided into:
+  - Header: System name and Pay Period.
+  - Employee Details: ID, Name, Department, Joining Date.
+  - Table: A breakdown of Earnings on the left and Deductions on the right.
+  - Summary: The final Net Salary highlighted in a blue box.
+  - Footer: Computer-generated disclaimer and generation timestamp.
+
+3. HOW TO DOWNLOAD THE PDF (FRONTEND FLOW)
+------------------------------------------
+The download flow in 'MySalary.jsx' or 'GenerateSalary.jsx' works like this:
+
+* REQUEST: 
+  Axios sends a GET request to '/api/salary/:id/pdf'. Crucially, it uses the 
+  option { responseType: "blob" }. A "blob" (Binary Large Object) is how 
+  JavaScript handles raw file data.
+
+* BLOB HANDLING:
+  const res = await API.get(`salary/${id}/pdf`, { responseType: "blob" });
+  const blob = new Blob([res.data], { type: "application/pdf" });
+
+* DUMMY LINK TRIGGER:
+  Since the browser can't "open" an API response directly as a download:
+  1. We create a temporary URL for the blob: URL.createObjectURL(blob).
+  2. We create a hidden <a> tag in memory.
+  3. We set its 'href' to the blob URL and 'download' to a filename.
+  4. we programmatically call a.click() to trigger the download.
+  5. We cleanup the URL to save memory: URL.revokeObjectURL(url).
+
+4. SUMMARY OF FLOW
+------------------
+[Admin 클릭] -> [POST Request] -> [DB Calculate & Save] -> [Success Status]
+[Download 클릭] -> [GET Request] -> [Backend PDF Generation] -> [Binary Data Sent] 
+-> [Frontend Blob Conversion] -> [Browser Save Dialog]
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================

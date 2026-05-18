@@ -1,0 +1,211 @@
+================================================================================
+            PROJECT DOCUMENTATION: PAYROLL MANAGEMENT SYSTEM (MERN)
+================================================================================
+
+1. PROJECT OVERVIEW
+-------------------
+* What is the Payroll Management System:
+  A comprehensive web application designed to automate the process of managing
+  employee salaries, leave requests, and organizational data. It simplifies the
+  human resources workflow by providing digital tools for tracking performance 
+  and finance.
+
+* Main purpose of the project:
+  To eliminate manual paperwork, reduce human errors in salary calculation, and
+  provide a secure, role-based environment for both administrators and employees.
+
+* Real-world use case:
+  Small to medium-sized businesses can use this system to register employees,
+  track their attendance (via leave requests), generate monthly payslips, and
+  visualize organizational spending on salaries.
+
+2. TECH STACK USED
+-----------------
+* Frontend:
+  - React.js (Component-based architecture)
+  - CSS3 (Vanilla CSS for custom layout/styling)
+  - React Router DOM (Dynamic routing)
+  - Recharts (Data visualization for dashboards)
+  - React Toastify (User notifications)
+  - Axios (API communication)
+
+* Backend:
+  - Node.js (Runtime environment)
+  - Express.js (Web framework)
+  - JWT (JSON Web Tokens for secure authentication)
+  - Bcrypt.js (Password hashing)
+
+* Database:
+  - MongoDB (NoSQL database for flexible schemas)
+  - Mongoose (Object Data Modeling)
+
+* Other Tools:
+  - Vite (Fast development tool/bundler)
+  - Dotenv (Environment variable management)
+  - CORS (Cross-Origin Resource Sharing)
+  - Nodemon (Auto-restart server)
+
+3. FRONTEND SETUP (STEP-BY-STEP)
+-------------------------------
+* Packages Installed:
+  $ npm install axios react-router-dom react-toastify recharts lucide-react
+
+* Folder Structure:
+  - src/api: Contains axios config (baseURL, interceptors)
+  - src/components: Reusable pieces like Navbar, Sidebar, Spinner
+  - src/context: AuthContext for global user state
+  - src/pages: Entire page views (Login, Dashboards, Employee Lists)
+  - src/assets: Static files (Images, Icons)
+
+* How components are created:
+  Functional components are used with hooks (useState, useEffect) to manage 
+  local logic and lifecycle.
+
+* Routing setup:
+  Routes are defined in App.jsx using <BrowserRouter>. Role-based protection 
+  is implemented via <ProtectedRoute> components that check user state.
+
+* State management:
+  The Context API (AuthProvider) is used to store user authentication status 
+  and token across the entire application.
+
+* API integration:
+  An Axios instance (axios.js) is configured with a "/api/" baseURL. A Vite 
+  proxy is set up in vite.config.js to redirect calls to the backend server.
+
+4. BACKEND SETUP (STEP-BY-STEP)
+------------------------------
+* Project initialization:
+  $ npm init -y
+  $ touch server.js .env
+
+* Installed packages:
+  $ npm install express mongoose jsonwebtoken bcryptjs cors dotenv nodemon
+
+* Folder Structure:
+  - config/: Database connection logic (db.js)
+  - models/: Mongoose schemas (User, Employee, Leave, Salary)
+  - controllers/: Business logic for each resource
+  - routes/: Express route definitions
+  - middleware/: Auth and error handling filters
+
+* Server setup:
+  The server.js file initializes the Express app, connects to DB, sets up 
+  CORS/JSON middleware, and mounts API routes.
+
+* Database connection:
+  The system supports both MongoDB Atlas (Cloud) and Local MongoDB via a 
+  connection string stored in the .env file (MONGO_URI).
+
+* Authentication:
+  JWT is used for session management. When a user logs in, the server signs 
+  a token and sends it to the frontend, which stores it in localStorage.
+
+5. FEATURES IMPLEMENTED
+-----------------------
+* User authentication:
+  - Login/Register with email and password.
+  - Automatic token management via Axios interceptors.
+
+* Employee management:
+  - Admins can create new employee profiles.
+  - Update details like department, designation, and base salary.
+  - Delete employees from the system.
+
+* Salary management:
+  - Automated calculation based on Base Salary + Allowances.
+  - Unpaid leave deductions: (BaseSalary / 30) * LeaveDays.
+  - PDF Payslip generation (available for employees to download).
+
+* Role-based access:
+  - Admin: Full access (All reports, Employee management, Salary control).
+  - Employee: Private access (My profile, My leaves, My salary history).
+
+* Dashboard functionalities:
+  - Admin Dashboard: Summary cards for Total Employees, Salary, and Leaves.
+  - Employee Dashboard: Personal profile summary and recent records.
+
+6. HOW EACH FEATURE WORKS (FLOW)
+--------------------------------
+1. Frontend: User fills a form (e.g., Apply for Leave) and clicks submit.
+2. API Layer: Axios interceptor adds the JWT Bearer token to the header.
+3. Backend Route: Request hits /api/leaves and passes through "protect" middleware.
+4. Controller: leaveController.js validates data and interacts with MongoDB via Mongoose.
+5. Database: Mongoose saves a new "Leave" document.
+6. Response: Server sends back 201 Created.
+7. Frontend: UI updates with "Success" toast notification.
+
+7. IMPORTANT CODE LOGIC EXPLANATION
+----------------------------------
+* Password Hashing (User.js):
+  Uses userSchema.pre("save") to automatically hash passwords before 
+  storing them.
+
+* Protected Routes (authMiddleware.js):
+  The "protect" function extracts the token, verifies it, and attaches 
+  req.user to allow downstream controllers access to user info.
+
+* Date Math (Leave.js):
+  Uses a pre-save hook to calculate totalDays by subtracting the 
+  startDate from the endDate.
+
+* Global Error Handling:
+  A custom middleware in server.js catches catch(err) blocks and returns 
+  consistent JSON error responses.
+
+8. DATABASE DESIGN
+------------------
+* Collections Used:
+  1. Users: { name, email, password, role }
+  2. Employees: { user_id, employeeId, department, baseSalary, phone, etc. }
+  3. Leaves: { employee_id, leaveType, startDate, endDate, status, isPaid }
+  4. Salaries: { employee_id, month, year, netSalary, totalAllowances }
+
+* Relationships:
+  - User -> Employee: One-to-One (One user has one employee profile)
+  - Employee -> Leave: One-to-Many (One employee can request many leaves)
+  - Employee -> Salary: One-to-Many (One employee receives many monthly payslips)
+
+9. HOW TO RUN THE PROJECT
+-------------------------
+* Environment Variables (.env):
+  PORT=5000
+  MONGO_URI=mongodb://127.0.0.1:27017/employee_management
+  JWT_SECRET=your_jwt_secret_key
+  CLIENT_URL=http://localhost:5173
+
+* Backend Setup:
+  $ cd backend
+  $ npm install
+  $ npm run dev (Starts on port 5000)
+
+* Frontend Setup:
+  $ cd frontend
+  $ npm install
+  $ npm run dev (Starts on port 5173)
+
+10. DEPLOYMENT
+--------------
+* Backend: Can be deployed on Render. Requires setting environment variables 
+  in the Render Dashboard.
+* Frontend: Can be deployed on Vercel. Redirects handled by vercel.json 
+  for SPA routing.
+* Database: Use MongoDB Atlas for a free cloud-hosted database.
+
+11. CHALLENGES FACED & SOLUTIONS
+--------------------------------
+* Challenge: 404 errors when calling API from sub-pages (e.g., /leaves/my).
+* Solution: Switched to relative paths in Axios (leaves/my) and configured 
+  a trailing slash in the baseURL ("/api/") to ensure proper path resolution.
+
+* Challenge: CORS errors when sending cookies/headers.
+* Solution: Specifically configured the CORS middleware to allow credentials 
+  and specified the exact CLIENT_URL origin instead of using "*".
+
+* Challenge: Database connection hanging on local setup.
+* Solution: Ensured MongoDB service was running locally and used the 
+  IP address "127.0.0.1" instead of "localhost" for consistency.
+
+================================================================================
+                               END OF DOCUMENT
+================================================================================

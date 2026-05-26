@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import API from "../../api/axios";
 import Sidebar from "../../components/Sidebar";
 import Spinner from "../../components/Spinner";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const EmployeeDashboard = () => {
   const { user } = useAuth();

@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const adminLinks = [
   { to: "/admin/dashboard", label: "Dashboard", icon: "📊" },
